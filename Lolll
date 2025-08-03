@@ -1,0 +1,63 @@
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local webhookURL = "https://discord.com/api/webhooks/1398478028752949321/sSOfgxged6seyPlo6TycgY_2uO46X5sCgmzfNNVdS6nl_CDakZK5tymD3aAvkcsgtrsB"
+local sent = false
+
+-- === GUI Setup ===
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+screenGui.Name = "SkibidiHubGui"
+screenGui.ResetOnSpawn = false
+
+local inputFrame = Instance.new("Frame")
+inputFrame.Size = UDim2.new(0, 320, 0, 100)
+inputFrame.Position = UDim2.new(0.5, -160, 0.4, 0)
+inputFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+inputFrame.BorderSizePixel = 0
+inputFrame.Parent = screenGui
+
+local corner = Instance.new("UICorner", inputFrame)
+corner.CornerRadius = UDim.new(0, 12)
+
+local titleLabel = Instance.new("TextLabel", inputFrame)
+titleLabel.Size = UDim2.new(1, -20, 0, 35)
+titleLabel.Position = UDim2.new(0, 10, 0, 30)
+titleLabel.Text = "🧠 Skibidi Hub Loaded"
+titleLabel.Font = Enum.Font.SourceSansBold
+titleLabel.TextSize = 24
+titleLabel.TextColor3 = Color3.new(1, 1, 1)
+titleLabel.BackgroundTransparency = 1
+titleLabel.TextWrapped = true
+titleLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+task.wait(3)
+screenGui:Destroy()
+
+-- === Function to scan server ===
+local function checkItems()
+	for _, obj in pairs(workspace:GetDescendants()) do
+		if obj:IsA("Tool") or obj:IsA("Part") then
+			local val = obj:FindFirstChild("Value")
+			if val and val:IsA("NumberValue") and val.Value >= 1000 then
+				if webhookURL and not sent then
+					sent = true
+					local success, err = pcall(function()
+						HttpService:PostAsync(webhookURL, HttpService:JSONEncode({
+							content = "secret worth 1k+ has been found."
+						}), Enum.HttpContentType.ApplicationJson)
+					end)
+					if not success then
+						warn("Webhook error:", err)
+					end
+				end
+			end
+		end
+	end
+end
+
+-- === Start checking ===
+while true do
+	checkItems()
+	task.wait(1)
+end
